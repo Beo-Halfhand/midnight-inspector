@@ -1,0 +1,58 @@
+Preview · node 2.1.300-7de85eaf · block 687333, 12/24/26, 3:32 PM PT · last line in the journal: DONE, 12/24/26, 2:09 PM
+paid: case answered, answer met, final, pot paid with 0 tNIGHT
+ok   paid: the pot ended "paid" 
+ok   paid: Inspector itself answers "met", final 
+ok   paid: the pot is empty 
+ok   paid: 10 tNIGHT went to the winner, in one piece block 686505
+ok   paid: still the published code, and nobody can change it 
+ok   paid: not paid before its time 90 s after
+flipped: case reviewed, answer notMet, final, pot refunded with 0 tNIGHT
+ok   flipped: the pot ended "refunded" 
+ok   flipped: Inspector itself answers "notMet", final 
+ok   flipped: the pot is empty 
+ok   flipped: 10 tNIGHT went to the sponsor, in one piece block 685334
+ok   flipped: still the published code, and nobody can change it 
+ok   flipped: not paid before its time a review is final at once
+nobody: case waiting, answer unproven, final, pot refunded with 0 tNIGHT
+ok   nobody: the pot ended "refunded" 
+ok   nobody: Inspector itself answers "unproven", final 
+ok   nobody: the pot is empty 
+ok   nobody: 10 tNIGHT went to the sponsor, in one piece block 685949
+ok   nobody: still the published code, and nobody can change it 
+ok   nobody: not paid before its time 90 s after
+ok   two forged answers refused by the node, before any money went in 
+ok   forged by a stranger: not on the chain 1010 Invalid Transaction | "Custom error: 115"
+ok   forged by wiping a proof: not on the chain 1010 Invalid Transaction | "Custom error: 115"
+ok   paid · forged by a stranger, refused: not on the chain 
+ok   paid · forged by wiping a proof, refused: not on the chain 
+ok   nothing landed twice 
+ok   nothing is still open 
+ok   the run says it is done 
+
+step | status | block | PT | fee DUST | bytes | biggest share of a block | proofs s
+wallet · register for DUST | SUCCESS | 685290 | 12/24/26, 12:07 PM | 0.289 | 715 | 1.1% bytesWritten | 0.0
+paid · deploy Inspector | SUCCESS | 685294 | 12/24/26, 12:08 PM | 5.576 | 12729 | 24.1% bytesWritten | 0.0
+paid · deploy Payout | SUCCESS | 685297 | 12/24/26, 12:08 PM | 4.067 | 9729 | 17.5% bytesWritten | 0.0
+paid · fund | SUCCESS | 685302 | 12/24/26, 12:09 PM | 0.437 | 14739 | 1.5% blockUsage | 1.0
+paid · decide | SUCCESS | 685306 | 12/24/26, 12:09 PM | 0.257 | 9455 | 0.9% blockUsage | 0.8
+flipped · deploy Inspector | SUCCESS | 685310 | 12/24/26, 12:09 PM | 5.660 | 15735 | 24.3% bytesWritten | 0.0
+flipped · deploy Payout | SUCCESS | 685314 | 12/24/26, 12:10 PM | 4.146 | 12737 | 17.8% bytesWritten | 0.0
+flipped · fund | SUCCESS | 685318 | 12/24/26, 12:10 PM | 0.437 | 14732 | 1.5% blockUsage | 1.3
+flipped · decide | SUCCESS | 685322 | 12/24/26, 12:11 PM | 0.257 | 9455 | 0.9% blockUsage | 0.8
+flipped · dispute | SUCCESS | 685326 | 12/24/26, 12:11 PM | 0.222 | 9364 | 0.9% blockUsage | 0.9
+flipped · review | SUCCESS | 685330 | 12/24/26, 12:11 PM | 0.222 | 9403 | 0.9% blockUsage | 0.9
+flipped · refund | SUCCESS | 685334 | 12/24/26, 12:12 PM | 0.431 | 14532 | 1.5% bytesWritten | 0.9
+nobody · deploy Inspector | SUCCESS | 685338 | 12/24/26, 12:12 PM | 5.659 | 15734 | 24.3% bytesWritten | 0.0
+nobody · deploy Payout | SUCCESS | 685342 | 12/24/26, 12:13 PM | 4.225 | 15746 | 18.0% bytesWritten | 0.0
+nobody · fund | SUCCESS | 685346 | 12/24/26, 12:13 PM | 0.339 | 17656 | 1.8% blockUsage | 0.8
+nobody · refund | SUCCESS | 685949 | 12/24/26, 1:13 PM | 0.431 | 14570 | 1.5% bytesWritten | 1.7
+paid · release | SUCCESS | 686505 | 12/24/26, 2:09 PM | 0.510 | 17563 | 1.7% blockUsage | 1.0
+all fees: 33.167 DUST over 17 transactions
+contracts:
+  paid Inspector ef9ebe3f7439441a19aea76345a90080944ec514c7bc6ea5aeeec76cccaa488a
+  paid Payout 9a04fb04ef8d99759b2c1a59763313efe446588b0b598bf1578c42462458a2c7
+  flipped Inspector 43af326c979ec8f59a1357ed5027ed85f7fdaff6f861aa6e399a201ae894764a
+  flipped Payout 683e8e2fd7bbc14fb3a6a31a902d7ef326153eaed85100337f1c2fd48f8ed3ef
+  nobody Inspector 88b82732f372f87a65d2ceaabb95348840ab6c6004ed6de64d593aad73b9abdb
+  nobody Payout d76d1fa88d603632efd82e566a7c60063982794c64ea94353b10af9f1614d82e
+EVERYTHING READ BACK AS DESIGNED

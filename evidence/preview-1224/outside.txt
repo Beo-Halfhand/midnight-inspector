@@ -1,0 +1,27 @@
+walked 2064 blocks, 685280 to 687343, 927 transactions; 17 touch our six contracts or our wallet
+685290 20:07:48 SUCCESS fee 0.289 | no contract | in: our wallet 5000 tNIGHT | out: our wallet 5000 tNIGHT (spent later)
+685294 20:08:12 SUCCESS fee 5.576 | Deploy paid Inspector | in: - | out: -
+685297 20:08:30 SUCCESS fee 4.067 | Deploy paid pot | in: - | out: -
+685302 20:09:00 SUCCESS fee 0.437 | Call paid pot.fund, Call paid Inspector.outcome | in: our wallet 5000 tNIGHT | out: our wallet 4990 tNIGHT (spent later)
+685306 20:09:24 SUCCESS fee 0.257 | Call paid Inspector.decide | in: - | out: -
+685310 20:09:48 SUCCESS fee 5.660 | Deploy flipped Inspector | in: - | out: -
+685314 20:10:12 SUCCESS fee 4.146 | Deploy flipped pot | in: - | out: -
+685318 20:10:36 SUCCESS fee 0.437 | Call flipped pot.fund, Call flipped Inspector.outcome | in: our wallet 4990 tNIGHT | out: our wallet 4980 tNIGHT
+685322 20:11:00 SUCCESS fee 0.257 | Call flipped Inspector.decide | in: - | out: -
+685326 20:11:24 SUCCESS fee 0.222 | Call flipped Inspector.dispute | in: - | out: -
+685330 20:11:48 SUCCESS fee 0.222 | Call flipped Inspector.review | in: - | out: -
+685334 20:12:12 SUCCESS fee 0.431 | Call flipped pot.refund, Call flipped Inspector.outcome | in: - | out: our wallet 10 tNIGHT (spent later)
+685338 20:12:36 SUCCESS fee 5.659 | Deploy nobody Inspector | in: - | out: -
+685342 20:13:00 SUCCESS fee 4.225 | Deploy nobody pot | in: - | out: -
+685346 20:13:24 SUCCESS fee 0.339 | Call nobody pot.fund, Call nobody Inspector.outcome | in: our wallet 10 tNIGHT | out: -
+685949 21:13:42 SUCCESS fee 0.431 | Call nobody pot.refund, Call nobody Inspector.outcome | in: - | out: our wallet 10 tNIGHT
+686505 22:09:18 SUCCESS fee 0.510 | Call paid pot.release, Call paid Inspector.outcome | in: - | out: mn_addr_preview1rhpseqqrwerf3254huv98fwg3p4znqtzp5f25526qlnqt5h4ga7q0364d3 10 tNIGHT
+fees together 33.167 DUST
+refused id 005cd03e60f3 in any walked block: false
+refused id 00500a44b283 in any walked block: false
+node: paid Inspector: answered, said met · balance 0 · same bytes as the indexer: true · committee 0, needs 1 · circuits review,dispute,outcome,decide
+node: paid pot: paid · balance 0 · same bytes as the indexer: true · committee 0, needs 1 · circuits refund,backstop,fund,release
+node: flipped Inspector: reviewed, said notMet · balance 0 · same bytes as the indexer: true · committee 0, needs 1 · circuits review,dispute,outcome,decide
+node: flipped pot: refunded · balance 0 · same bytes as the indexer: true · committee 0, needs 1 · circuits refund,backstop,fund,release
+node: nobody Inspector: waiting, said none · balance 0 · same bytes as the indexer: true · committee 0, needs 1 · circuits review,dispute,outcome,decide
+node: nobody pot: refunded · balance 0 · same bytes as the indexer: true · committee 0, needs 1 · circuits refund,backstop,fund,release

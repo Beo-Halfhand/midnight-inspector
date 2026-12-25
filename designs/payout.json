@@ -1,0 +1,42 @@
+{
+  "settings": "disclosure-kit/0",
+  "name": "Inspector 0.1 with one pot",
+  "unit": "tNIGHT",
+  "holders": {
+    "max": 1
+  },
+  "operations": [
+    "add"
+  ],
+  "amounts": {
+    "max": 2000,
+    "stored_as": "unshielded"
+  },
+  "ids": "named",
+  "public": [
+    {
+      "fact": "total",
+      "when": "every_change"
+    },
+    {
+      "fact": "amount",
+      "holders": "all"
+    }
+  ],
+  "sees_amounts": "nobody",
+  "notes": "One sponsor puts one exact amount in. Everything about the case is public on purpose: amount, addresses, answer.",
+  "accept": [
+    {
+      "rule": "GF-L10",
+      "variant": "named",
+      "severity": "leak",
+      "why": "The case is public on purpose: whoever pays or is paid must be able to check who judges and what was said."
+    },
+    {
+      "rule": "GF-L10",
+      "variant": "payer",
+      "severity": "leak",
+      "why": "The sponsor pays from an open address, and the pot's two addresses are public anyway."
+    }
+  ]
+}

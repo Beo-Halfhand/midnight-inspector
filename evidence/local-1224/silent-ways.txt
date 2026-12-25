@@ -1,0 +1,142 @@
+The three silent ways out on the local chain, 2026-12-24. Its clock was moved forward where it says so. "sponsor": the chain's own test wallet.
+From an earlier version of the command, so some lines read differently now. The first pay after "clock + 780 s" came before the
+chain had made a new block; the one for case 2 was done again later (block 91).
+
+$ ./case.sh answer met --case 3
+done, in block 59
+
+case 3: "Case three: silent reviewer"   (now Thu 24 Dec, 18:03)
+  the pot     holds 10 tNIGHT
+  the answer  met, says the judge. Not final: open to objection until Thu 24 Dec, 19:11
+  next        ./case.sh object   or wait until Thu 24 Dec, 19:11, then ./case.sh pay
+  at worst    if the money is still there on Thu 31 Dec, 20:11, ./case.sh back sends it back to the sponsor from then on, whatever the answer was
+  the code    both contracts are the published code, and nobody can change them
+[0, 20 s]
+$ ./case.sh object --case 3
+done, in block 62
+
+case 3: "Case three: silent reviewer"   (now Thu 24 Dec, 18:03)
+  the pot     holds 10 tNIGHT
+  the answer  the judge said met, and somebody objected. The reviewer has until Thu 24 Dec, 20:11
+  next        ./case.sh review met   or not-met. If the reviewer stays silent, pay sends the money back from Thu 24 Dec, 20:11
+  at worst    if the money is still there on Thu 31 Dec, 20:11, ./case.sh back sends it back to the sponsor from then on, whatever the answer was
+  the code    both contracts are the published code, and nobody can change them
+[0, 37 s]
+$ ./case.sh pay --case 2
+case 2: "Case two: no judge"   (now Thu 24 Dec, 18:03)
+  the pot     holds 2.5 tNIGHT
+  the answer  none yet. The judge has until Thu 24 Dec, 18:10
+  next        ./case.sh answer met --case 2   or not-met. If nobody answers, pay sends the money back from Thu 24 Dec, 18:10
+  at worst    if the money is still there on Thu 31 Dec, 20:10, ./case.sh back --case 2 sends it back to the sponsor from then on, whatever the answer was
+  the code    both contracts are the published code, and nobody can change them
+
+Nothing sent: the answer is not final yet
+[1, 38 s]
+-- clock + 780 s
+$ ./case.sh pay --case 2
+case 2: "Case two: no judge"   (now Thu 24 Dec, 18:03)
+  the pot     holds 2.5 tNIGHT
+  the answer  none yet. The judge has until Thu 24 Dec, 18:10
+  next        ./case.sh answer met --case 2   or not-met. If nobody answers, pay sends the money back from Thu 24 Dec, 18:10
+  at worst    if the money is still there on Thu 31 Dec, 20:10, ./case.sh back --case 2 sends it back to the sponsor from then on, whatever the answer was
+  the code    both contracts are the published code, and nobody can change them
+
+Nothing sent: the answer is not final yet
+[1, 48 s]
+$ ./case.sh pay --case 3
+case 3: "Case three: silent reviewer"   (now Thu 24 Dec, 18:03)
+  the pot     holds 10 tNIGHT
+  the answer  the judge said met, and somebody objected. The reviewer has until Thu 24 Dec, 20:11
+  next        ./case.sh review met   or not-met. If the reviewer stays silent, pay sends the money back from Thu 24 Dec, 20:11
+  at worst    if the money is still there on Thu 31 Dec, 20:11, ./case.sh back sends it back to the sponsor from then on, whatever the answer was
+  the code    both contracts are the published code, and nobody can change them
+
+Nothing sent: the answer is not final yet
+[1, 49 s]
+$ ./case.sh new Case four: nobody presses pay --answer 10
+case 4: "Case four: nobody presses pay"
+  Inspector is on the chain   42fb75360f9a24f9f12c7c759934e91a78175915856d3b4473c04ccf7e22c521
+  the pot is on the chain     f4aa9f5a85ee74ba46b7f0e642dd624afa6cf92c4c2063bccef7090ec220bc25
+  checked: both are the published code, nobody can change them, and the question, the amount and the addresses are yours
+  10 tNIGHT went into the pot, block 74
+
+case 4: "Case four: nobody presses pay"   (now Thu 24 Dec, 18:17)
+  the pot     holds 10 tNIGHT
+  the answer  none yet. The judge has until Thu 24 Dec, 18:26
+  next        ./case.sh answer met   or not-met. If nobody answers, pay sends the money back from Thu 24 Dec, 18:26
+  at worst    if the money is still there on Thu 31 Dec, 20:26, ./case.sh back sends it back to the sponsor from then on, whatever the answer was
+  the code    both contracts are the published code, and nobody can change them
+[0, 111 s]
+$ ./case.sh answer met
+done, in block 78
+
+case 4: "Case four: nobody presses pay"   (now Thu 24 Dec, 18:18)
+  the pot     holds 10 tNIGHT
+  the answer  met, says the judge. Not final: open to objection until Thu 24 Dec, 19:26
+  next        ./case.sh object   or wait until Thu 24 Dec, 19:26, then ./case.sh pay
+  at worst    if the money is still there on Thu 31 Dec, 20:26, ./case.sh back sends it back to the sponsor from then on, whatever the answer was
+  the code    both contracts are the published code, and nobody can change them
+[0, 134 s]
+-- clock + 7300 s
+$ ./case.sh pay --case 3
+done, in block 86
+the chain shows 10 tNIGHT going to mn_addr_undeployed1h3ssm5ru2t6eqy4g3she78zlxn96e36ms6pq996aduvmateh9p9sk96u7s
+
+case 3: "Case three: silent reviewer"   (now Thu 24 Dec, 20:20)
+  the pot     empty: 10 tNIGHT went to the sponsor, back where it came from
+  the answer  nobody decided in time: the reviewer stayed silent
+  the code    both contracts are the published code, and nobody can change them
+[0, 43 s]
+$ ./case.sh status --case 3
+case 3: "Case three: silent reviewer"   (now Thu 24 Dec, 20:20)
+  the pot     empty: 10 tNIGHT went to the sponsor, back where it came from
+  the answer  nobody decided in time: the reviewer stayed silent
+  the code    both contracts are the published code, and nobody can change them
+[0, 44 s]
+$ ./case.sh back
+too early: that is possible from Thu 31 Dec, 20:26 on
+[1, 46 s]
+$ ./case.sh status
+case 4: "Case four: nobody presses pay"   (now Thu 24 Dec, 20:20)
+  the pot     holds 10 tNIGHT
+  the answer  met, says the judge. Nobody objected: final
+  next        ./case.sh pay   sends it to the winner
+  at worst    if the money is still there on Thu 31 Dec, 20:26, ./case.sh back sends it back to the sponsor from then on, whatever the answer was
+  the code    both contracts are the published code, and nobody can change them
+[0, 47 s]
+$ ./case.sh pay --case 2
+done, in block 91
+the chain shows 2.5 tNIGHT going to mn_addr_undeployed1h3ssm5ru2t6eqy4g3she78zlxn96e36ms6pq996aduvmateh9p9sk96u7s
+
+case 2: "Case two: no judge"   (now Thu 24 Dec, 20:21)
+  the pot     empty: 2.5 tNIGHT went to the sponsor, back where it came from
+  the answer  nobody decided in time
+  the code    both contracts are the published code, and nobody can change them
+-- clock + 612000 s
+caught up: 376 blocks
+$ ./case.sh status
+case 4: "Case four: nobody presses pay"   (now Thu 31 Dec, 22:58)
+  the pot     holds 10 tNIGHT
+  the answer  met, says the judge. Nobody objected: final
+  next        ./case.sh pay   sends it to the winner
+  at worst    if the money is still there on Thu 31 Dec, 20:26, ./case.sh back sends it back to the sponsor from then on, whatever the answer was
+  the code    both contracts are the published code, and nobody can change them
+[0, 110 s]
+$ ./case.sh back
+done, in block 472
+the chain shows 10 tNIGHT going to mn_addr_undeployed1h3ssm5ru2t6eqy4g3she78zlxn96e36ms6pq996aduvmateh9p9sk96u7s
+
+case 4: "Case four: nobody presses pay"   (now Thu 31 Dec, 22:59)
+  the pot     empty: 10 tNIGHT went to the sponsor, back where it came from
+  the answer  met, says the judge. Nobody objected: final
+  the code    both contracts are the published code, and nobody can change them
+[0, 136 s]
+$ ./case.sh status
+case 4: "Case four: nobody presses pay"   (now Thu 31 Dec, 22:59)
+  the pot     empty: 10 tNIGHT went to the sponsor, back where it came from
+  the answer  met, says the judge. Nobody objected: final
+  the code    both contracts are the published code, and nobody can change them
+[0, 137 s]
+$ ./case.sh back
+this pot has paid already: it went back to the sponsor
+[1, 138 s]

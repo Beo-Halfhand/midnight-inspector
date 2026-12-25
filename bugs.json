@@ -1,0 +1,512 @@
+[
+ {
+  "file": "inspector",
+  "name": "anybody can judge",
+  "from": "  assert(roleId(secret()) == terms.judge, \"only the judge\");\n",
+  "to": ""
+ },
+ {
+  "file": "inspector",
+  "name": "the reviewer can judge",
+  "from": "assert(roleId(secret()) == terms.judge,",
+  "to": "assert(roleId(secret()) == terms.reviewer,"
+ },
+ {
+  "file": "inspector",
+  "name": "the judge can answer again",
+  "from": "  assert(stage == Stage.waiting, \"there is already an answer\");\n",
+  "to": ""
+ },
+ {
+  "file": "inspector",
+  "name": "the judge can change a disputed answer",
+  "from": "assert(stage == Stage.waiting, \"there",
+  "to": "assert(stage == Stage.waiting || stage == Stage.disputed, \"there"
+ },
+ {
+  "file": "inspector",
+  "name": "the judge can change an answer in the window",
+  "from": "assert(stage == Stage.waiting, \"there",
+  "to": "assert(stage == Stage.waiting || stage == Stage.answered, \"there"
+ },
+ {
+  "file": "inspector",
+  "name": "a late answer counts",
+  "from": "  assert(blockTimeLt(terms.answerBy), \"too late to answer\");\n",
+  "to": ""
+ },
+ {
+  "file": "inspector",
+  "name": "an answer counts until disputeBy",
+  "from": "blockTimeLt(terms.answerBy)",
+  "to": "blockTimeLt(terms.disputeBy)"
+ },
+ {
+  "file": "inspector",
+  "name": "an answer counts one second late",
+  "from": "assert(blockTimeLt(terms.answerBy)",
+  "to": "assert(blockTimeLte(terms.answerBy)"
+ },
+ {
+  "file": "inspector",
+  "name": "the judge can say none or unproven",
+  "from": "said = yesOrNo(disclose(answer));\n  evidence",
+  "to": "said = disclose(answer);\n  evidence"
+ },
+ {
+  "file": "inspector",
+  "name": "the evidence code is not kept",
+  "from": "  evidence = disclose(evidenceCode);\n",
+  "to": "  const unused = disclose(evidenceCode);\n"
+ },
+ {
+  "file": "inspector",
+  "name": "anybody can dispute",
+  "from": "  assert(roleId(secret()) == terms.disputer, \"only the disputer\");\n",
+  "to": ""
+ },
+ {
+  "file": "inspector",
+  "name": "the judge can dispute",
+  "from": "terms.disputer, \"only",
+  "to": "terms.judge, \"only"
+ },
+ {
+  "file": "inspector",
+  "name": "a dispute without an answer, or after a review",
+  "from": "  assert(stage == Stage.answered, \"there is no answer to dispute\");\n",
+  "to": ""
+ },
+ {
+  "file": "inspector",
+  "name": "a reviewed case can be disputed again",
+  "from": "assert(stage == Stage.answered, \"there",
+  "to": "assert(stage == Stage.answered || stage == Stage.reviewed, \"there"
+ },
+ {
+  "file": "inspector",
+  "name": "a case can be disputed before the answer",
+  "from": "assert(stage == Stage.answered, \"there",
+  "to": "assert(stage == Stage.answered || stage == Stage.waiting, \"there"
+ },
+ {
+  "file": "inspector",
+  "name": "a late dispute counts",
+  "from": "  assert(blockTimeLt(terms.disputeBy), \"too late to dispute\");\n",
+  "to": ""
+ },
+ {
+  "file": "inspector",
+  "name": "a dispute counts one second late",
+  "from": "assert(blockTimeLt(terms.disputeBy)",
+  "to": "assert(blockTimeLte(terms.disputeBy)"
+ },
+ {
+  "file": "inspector",
+  "name": "anybody can review",
+  "from": "  assert(roleId(secret()) == terms.reviewer, \"only the reviewer\");\n",
+  "to": ""
+ },
+ {
+  "file": "inspector",
+  "name": "the judge can review",
+  "from": "terms.reviewer, \"only",
+  "to": "terms.judge, \"only"
+ },
+ {
+  "file": "inspector",
+  "name": "a review without a dispute, or twice",
+  "from": "  assert(stage == Stage.disputed, \"there is no dispute to review\");\n",
+  "to": ""
+ },
+ {
+  "file": "inspector",
+  "name": "the reviewer can change the last word",
+  "from": "assert(stage == Stage.disputed, \"there",
+  "to": "assert(stage == Stage.disputed || stage == Stage.reviewed, \"there"
+ },
+ {
+  "file": "inspector",
+  "name": "the reviewer can step in without a dispute",
+  "from": "assert(stage == Stage.disputed, \"there",
+  "to": "assert(stage == Stage.disputed || stage == Stage.answered, \"there"
+ },
+ {
+  "file": "inspector",
+  "name": "a late review counts",
+  "from": "  assert(blockTimeLt(terms.reviewBy), \"too late to review\");\n",
+  "to": ""
+ },
+ {
+  "file": "inspector",
+  "name": "a review counts one second late",
+  "from": "assert(blockTimeLt(terms.reviewBy)",
+  "to": "assert(blockTimeLte(terms.reviewBy)"
+ },
+ {
+  "file": "inspector",
+  "name": "the reviewer can say none or unproven",
+  "from": "said = yesOrNo(disclose(answer));\n  stage = Stage.reviewed;",
+  "to": "said = disclose(answer);\n  stage = Stage.reviewed;"
+ },
+ {
+  "file": "inspector",
+  "name": "a review changes nothing",
+  "from": "said = yesOrNo(disclose(answer));\n  stage = Stage.reviewed;",
+  "to": "const unused = yesOrNo(disclose(answer));\n  stage = Stage.reviewed;"
+ },
+ {
+  "file": "inspector",
+  "name": "any id gets the answer",
+  "from": "if (disclose(id) != about) { return default<Verdict>; }",
+  "to": "if (disclose(id) != about && false) { return default<Verdict>; }"
+ },
+ {
+  "file": "inspector",
+  "name": "a silent judge never ends",
+  "from": "s == Stage.waiting && blockTimeGte(t.answerBy) ||",
+  "to": ""
+ },
+ {
+  "file": "inspector",
+  "name": "a silent judge ends only at disputeBy",
+  "from": "s == Stage.waiting && blockTimeGte(t.answerBy)",
+  "to": "s == Stage.waiting && blockTimeGte(t.disputeBy)"
+ },
+ {
+  "file": "inspector",
+  "name": "a silent reviewer never ends",
+  "from": " || s == Stage.disputed && blockTimeGte(t.reviewBy)",
+  "to": ""
+ },
+ {
+  "file": "inspector",
+  "name": "a silent reviewer ends one second late",
+  "from": "s == Stage.disputed && blockTimeGte(t.reviewBy)",
+  "to": "s == Stage.disputed && blockTimeGt(t.reviewBy)"
+ },
+ {
+  "file": "inspector",
+  "name": "a silent reviewer leaves the judge's answer",
+  "from": "answer: silent ? Answer.unproven : a",
+  "to": "answer: silent && s == Stage.waiting ? Answer.unproven : a"
+ },
+ {
+  "file": "inspector",
+  "name": "silence is a no",
+  "from": "silent ? Answer.unproven",
+  "to": "silent ? Answer.notMet"
+ },
+ {
+  "file": "inspector",
+  "name": "an answer is final at once",
+  "from": "s == Stage.answered && blockTimeGte(t.disputeBy)",
+  "to": "s == Stage.answered"
+ },
+ {
+  "file": "inspector",
+  "name": "an answer is final one second early",
+  "from": "s == Stage.answered && blockTimeGte(t.disputeBy)",
+  "to": "s == Stage.answered && blockTimeGte((t.disputeBy - 1) as Uint<64>)"
+ },
+ {
+  "file": "inspector",
+  "name": "an answer is final at answerBy",
+  "from": "s == Stage.answered && blockTimeGte(t.disputeBy)",
+  "to": "s == Stage.answered && blockTimeGte(t.answerBy)"
+ },
+ {
+  "file": "inspector",
+  "name": "a review is never final",
+  "from": "s == Stage.reviewed || s == Stage.answered",
+  "to": "s == Stage.answered"
+ },
+ {
+  "file": "inspector",
+  "name": "a disputed answer is final at disputeBy",
+  "from": "s == Stage.reviewed || s == Stage.answered",
+  "to": "s == Stage.reviewed || (s == Stage.answered || s == Stage.disputed)"
+ },
+ {
+  "file": "inspector",
+  "name": "final is always true",
+  "from": "final: silent || stands",
+  "to": "final: true"
+ },
+ {
+  "file": "inspector",
+  "name": "endsBy names the wrong date",
+  "from": "endsBy: t.reviewBy",
+  "to": "endsBy: t.disputeBy"
+ },
+ {
+  "file": "inspector",
+  "name": "one person can hold two keys (judge, reviewer)",
+  "from": "t.judge != t.disputer && t.judge != t.reviewer &&",
+  "to": "t.judge != t.disputer &&"
+ },
+ {
+  "file": "inspector",
+  "name": "one person can hold two keys (judge, disputer)",
+  "from": "t.judge != t.disputer && t.judge",
+  "to": "t.judge"
+ },
+ {
+  "file": "inspector",
+  "name": "one person can hold two keys (disputer, reviewer)",
+  "from": " && t.disputer != t.reviewer",
+  "to": ""
+ },
+ {
+  "file": "inspector",
+  "name": "the dispute window can be a minute",
+  "from": "t.answerBy + 3600",
+  "to": "t.answerBy + 60"
+ },
+ {
+  "file": "inspector",
+  "name": "the review window can be a minute",
+  "from": "t.disputeBy + 3600",
+  "to": "t.disputeBy + 60"
+ },
+ {
+  "file": "inspector",
+  "name": "answerBy can be missing",
+  "from": "  assert(t.answerBy > 0, \"answerBy must be set\");\n",
+  "to": ""
+ },
+ {
+  "file": "inspector",
+  "name": "the constructor checks nothing",
+  "from": "  checkTerms(disclose(t));\n",
+  "to": ""
+ },
+ {
+  "file": "inspector",
+  "name": "outcome does not check the terms",
+  "from": "  const t = terms;\n  checkTerms(t);",
+  "to": "  const t = terms;"
+ },
+ {
+  "file": "inspector",
+  "name": "outcome does not check the stage",
+  "from": "  assert((s == Stage.waiting) == (a == Answer.none) && a != Answer.unproven, \"the stage and the answer on the ledger don't agree\");\n",
+  "to": ""
+ },
+ {
+  "file": "payout",
+  "name": "a pot takes money twice",
+  "from": "  assert(state == State.waiting, \"this pot has had its money\");\n",
+  "to": ""
+ },
+ {
+  "file": "payout",
+  "name": "a paid pot can be filled again",
+  "from": "assert(state == State.waiting, \"this",
+  "to": "assert(state == State.waiting || state == State.paid, \"this"
+ },
+ {
+  "file": "payout",
+  "name": "fund does not check the setup",
+  "from": "  checkSetup(amount, about, beneficiary, sponsor);\n",
+  "to": ""
+ },
+ {
+  "file": "payout",
+  "name": "money goes in after an answer",
+  "from": "  assert(v.answer == Answer.none && !v.final, \"there is already an answer, or the time to answer is over\");\n",
+  "to": ""
+ },
+ {
+  "file": "payout",
+  "name": "money goes in after a final answer only is refused",
+  "from": "v.answer == Answer.none && !v.final",
+  "to": "!v.final"
+ },
+ {
+  "file": "payout",
+  "name": "the backstop can come before the answer",
+  "from": "  assert(backstopAt >= v.endsBy + 604800, \"backstopAt must be at least 7 days after the last possible answer\");\n",
+  "to": ""
+ },
+ {
+  "file": "payout",
+  "name": "the winner has one second less than a week",
+  "from": "v.endsBy + 604800",
+  "to": "v.endsBy + 604799"
+ },
+ {
+  "file": "payout",
+  "name": "the backstop can be thousands of years away",
+  "from": "blockTimeGte((backstopAt >= 34560000 ? backstopAt - 34560000 : 0) as Uint<64>)",
+  "to": "blockTimeGte(0)"
+ },
+ {
+  "file": "payout",
+  "name": "fund takes nothing in",
+  "from": "  receiveUnshielded(nativeToken(), amount as Uint<128>);\n",
+  "to": ""
+ },
+ {
+  "file": "payout",
+  "name": "fund takes too little",
+  "from": "receiveUnshielded(nativeToken(), amount as Uint<128>)",
+  "to": "receiveUnshielded(nativeToken(), (amount - 1) as Uint<128>)"
+ },
+ {
+  "file": "payout",
+  "name": "fund does not write down that it has the money",
+  "from": "as Uint<128>);\n  state = State.funded;",
+  "to": "as Uint<128>);"
+ },
+ {
+  "file": "payout",
+  "name": "an answer to another question counts",
+  "from": "  assert(v.about == about, \"the answer is about another question\");\n",
+  "to": ""
+ },
+ {
+  "file": "payout",
+  "name": "pays the beneficiary on any final answer",
+  "from": "  assert(v.answer == Answer.met, \"the answer is not met\");\n",
+  "to": ""
+ },
+ {
+  "file": "payout",
+  "name": "pays the beneficiary on unproven",
+  "from": "assert(v.answer == Answer.met, \"the",
+  "to": "assert(v.answer == Answer.met || v.answer == Answer.unproven, \"the"
+ },
+ {
+  "file": "payout",
+  "name": "pays before the answer is final",
+  "from": "  assert(v.final, \"the answer is not final\");\n  assert(v.answer == Answer.met",
+  "to": "  assert(v.answer == Answer.met"
+ },
+ {
+  "file": "payout",
+  "name": "pays back before the answer is final",
+  "from": "  assert(v.final, \"the answer is not final\");\n  assert(v.answer == Answer.notMet",
+  "to": "  assert(v.answer == Answer.notMet"
+ },
+ {
+  "file": "payout",
+  "name": "a named winner is ignored",
+  "from": "  assert(v.who == default<Bytes<32>>, \"the answer names a winner, and this pot has one beneficiary\");\n",
+  "to": ""
+ },
+ {
+  "file": "payout",
+  "name": "met pays the sponsor",
+  "from": "pay(beneficiary, State.paid)",
+  "to": "pay(sponsor, State.paid)"
+ },
+ {
+  "file": "payout",
+  "name": "pays back on any final answer",
+  "from": "  assert(v.answer == Answer.notMet || v.answer == Answer.unproven, \"the answer is not against paying\");\n",
+  "to": ""
+ },
+ {
+  "file": "payout",
+  "name": "unproven pays nobody",
+  "from": "v.answer == Answer.notMet || v.answer == Answer.unproven",
+  "to": "v.answer == Answer.notMet"
+ },
+ {
+  "file": "payout",
+  "name": "a no pays nobody",
+  "from": "v.answer == Answer.notMet || v.answer == Answer.unproven",
+  "to": "v.answer == Answer.unproven"
+ },
+ {
+  "file": "payout",
+  "name": "a refund goes to the beneficiary",
+  "from": "pay(sponsor, State.refunded);\n}\n\nexport circuit backstop",
+  "to": "pay(beneficiary, State.refunded);\n}\n\nexport circuit backstop"
+ },
+ {
+  "file": "payout",
+  "name": "the backstop goes to the beneficiary",
+  "from": "has not come yet\");\n  pay(sponsor",
+  "to": "has not come yet\");\n  pay(beneficiary"
+ },
+ {
+  "file": "payout",
+  "name": "the backstop works at any time",
+  "from": "  assert(blockTimeGte(backstopAt), \"backstopAt has not come yet\");\n",
+  "to": ""
+ },
+ {
+  "file": "payout",
+  "name": "the backstop works one second late",
+  "from": "assert(blockTimeGte(backstopAt)",
+  "to": "assert(blockTimeGt(backstopAt)"
+ },
+ {
+  "file": "payout",
+  "name": "a pot pays twice",
+  "from": "  state = end;\n",
+  "to": ""
+ },
+ {
+  "file": "payout",
+  "name": "an empty or paid pot pays",
+  "from": "  assert(state == State.funded, \"there is no money in this pot\");\n",
+  "to": ""
+ },
+ {
+  "file": "payout",
+  "name": "a paid pot pays again",
+  "from": "assert(state == State.funded, \"there",
+  "to": "assert(state == State.funded || state == State.paid, \"there"
+ },
+ {
+  "file": "payout",
+  "name": "pays one less than the pot",
+  "from": "sendUnshielded(nativeToken(), amount as",
+  "to": "sendUnshielded(nativeToken(), (amount - 1) as"
+ },
+ {
+  "file": "payout",
+  "name": "the amount can be zero",
+  "from": "assert(a > 0, \"the amount must be above zero\");",
+  "to": "assert(true, \"x\");"
+ },
+ {
+  "file": "payout",
+  "name": "both addresses can be the same",
+  "from": "assert(to != back, \"the beneficiary and the sponsor must be two addresses\");",
+  "to": "assert(true, \"x\");"
+ },
+ {
+  "file": "payout",
+  "name": "about can be empty",
+  "from": "assert(q != default<Bytes<32>>, \"the pot must say what the answer is about\");",
+  "to": "assert(true, \"x\");"
+ },
+ {
+  "file": "payout",
+  "name": "the constructor checks nothing",
+  "from": "  checkSetup(disclose(a), disclose(q), disclose(to), disclose(back));\n",
+  "to": ""
+ },
+ {
+  "file": "payout",
+  "name": "money goes in when time is up (another judge)",
+  "from": "  assert(blockTimeLt(v.endsBy), \"the time to answer is over\");   // a judge that waits for a call to end a silent question\n",
+  "to": ""
+ },
+ {
+  "file": "payout",
+  "name": "an empty address is allowed",
+  "from": "  assert(to != default<UserAddress> && back != default<UserAddress>, \"an address is empty\");\n",
+  "to": ""
+ },
+ {
+  "file": "payout",
+  "name": "an empty sponsor is allowed",
+  "from": " && back != default<UserAddress>",
+  "to": ""
+ }
+]

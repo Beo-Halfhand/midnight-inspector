@@ -1,0 +1,9 @@
+node_modules
+managed
+logs
+.lock
+.DS_Store
+.local
+.compact
+cases
+scratch-1224

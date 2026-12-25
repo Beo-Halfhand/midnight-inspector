@@ -1,0 +1,134 @@
+// SPDX-License-Identifier: Apache-2.0
+// A stand-in for Meter, only for the test: an 8-person pool, offering verdict@1 through the same shared file.
+// Not a product and not reviewed.
+pragma language_version >= 0.29;
+import CompactStandardLibrary;
+import "../../contracts/Verdict1";
+export { Answer, Verdict };
+export struct Opening { nonce: Bytes<32>; amount: Uint<64>; }
+pure circuit keyId(tag: Bytes<32>, sk: Bytes<32>): Bytes<32> { return persistentHash<Vector<2, Bytes<32>>>([tag, sk]); }
+circuit checkedNow(now: Uint<64>, slack: Uint<64>): Uint<64> {
+  const n = disclose(now);
+  assert(blockTimeGte(n), "declared time is in the future");
+  assert(blockTimeLt((n + slack) as Uint<64>), "declared time is stale");
+  return n;
+}
+export enum Phase { waiting, open, done }
+export sealed ledger organiser: Bytes<32>;
+export sealed ledger auditor: Bytes<32>;
+export sealed ledger goal: Uint<64>;
+export sealed ledger maxEach: Uint<64>;     // the most one person can have in, per round (what Ground Fault calls amounts.max)
+export sealed ledger minActive: Uint<8>;      // fewest non-zero amounts at round end
+export ledger phase: Phase;
+export ledger round: Counter;
+export ledger closeAt: Uint<64>;
+export ledger proveBy: Uint<64>;
+export ledger places: Map<Uint<8>, Bytes<32>>;   // place -> this round's pseudonym, handed to the organiser off chain, in a shuffled order
+export ledger amounts: Map<Uint<8>, Bytes<32>>;      // place -> the sealed amount of this round
+export ledger answers: Map<Uint<64>, Answer>;    // round -> its one public fact
+export ledger ended: Map<Uint<64>, Uint<64>>;    // round -> when it could be ended by anyone
+witness secret(): Bytes<32>;
+witness mine(): Opening;           // what is sealed at my place now
+witness next(): Bytes<32>;         // a fresh nonce
+witness change_(): [Boolean, Uint<64>];   // take out?, how much
+witness openings(): Vector<8, Opening>;
+export pure circuit organiserId(sk: Bytes<32>): Bytes<32> { return keyId(pad(32, "pool:organiser:v1"), sk); }
+export pure circuit auditorId(sk: Bytes<32>): Bytes<32> { return keyId(pad(32, "pool:auditor:v1"), sk); }
+export pure circuit pseudonym(sk: Bytes<32>, r: Uint<64>, self: Bytes<32>): Bytes<32> {
+  return persistentHash<[Bytes<32>, Bytes<32>, Uint<64>, Bytes<32>]>([pad(32, "pool:pseudonym:v1"), sk, r, self]);
+}
+export pure circuit commitOf(o: Opening, place: Uint<8>, r: Uint<64>, self: Bytes<32>): Bytes<32> {
+  return persistentHash<[Bytes<32>, Bytes<32>, Uint<64>, Uint<8>, Uint<64>, Bytes<32>]>([pad(32, "pool:commit:v1"), o.nonce, o.amount, place, r, self]);
+}
+export pure circuit aboutOf(r: Uint<64>, target: Uint<64>): Bytes<32> {
+  return persistentHash<[Bytes<32>, Uint<64>, Uint<64>]>([pad(32, "pool:about:v1"), r, target]);
+}
+constructor(o: Bytes<32>, a: Bytes<32>, g: Uint<64>, m: Uint<64>, least: Uint<8>) {
+  organiser = disclose(o); auditor = disclose(a); goal = disclose(g); maxEach = disclose(m); minActive = disclose(least);
+}
+export circuit openRound(who: Vector<8, Bytes<32>>, now: Uint<64>, secs: Uint<64>, proving: Uint<64>): [] {
+  assert(organiserId(secret()) == organiser, "organiser only");
+  assert(phase != Phase.open, "a round is open");
+  const n = checkedNow(now, 300);
+  round.increment(1);
+  amounts.resetToDefault();
+  places.insert(0, disclose(who[0]));
+  places.insert(1, disclose(who[1]));
+  places.insert(2, disclose(who[2]));
+  places.insert(3, disclose(who[3]));
+  places.insert(4, disclose(who[4]));
+  places.insert(5, disclose(who[5]));
+  places.insert(6, disclose(who[6]));
+  places.insert(7, disclose(who[7]));
+  phase = Phase.open;
+  closeAt = (n + 300 + disclose(secs)) as Uint<64>;
+  proveBy = (n + 300 + disclose(secs) + disclose(proving)) as Uint<64>;
+}
+// One circuit for in and out. The sign, the amount and the new balance stay inside the proof.
+export circuit change(place: Uint<8>): [] {
+  const p = disclose(place);
+  assert(phase == Phase.open, "no round is open");
+  assert(blockTimeLt(closeAt), "the round has closed");
+  assert(places.member(p), "no such place");
+  const r = round.read();
+  const self = kernel.self().bytes;
+  assert(pseudonym(secret(), r, self) == places.lookup(p), "not your place this round");
+  const first = !amounts.member(p);
+  const old = mine();
+  if (first) { assert(old.amount == 0, "nothing is sealed here yet"); }
+  else { assert(disclose(commitOf(old, p, r, self) == amounts.lookup(p)), "not what is sealed at this place"); }
+  const top = maxEach;   // read before anything private is compared: a ledger read behind a private && is refused by the compiler
+  const c = change_();
+  const out = c[0];
+  const by = c[1];
+  assert(by > 0 && by <= top, "a change is 1 to the most one person can have in");
+  assert(!out || by <= old.amount, "you can't take out more than you put in");
+  const now_ = out ? (old.amount - (by <= old.amount ? by : 0)) : old.amount + by;
+  assert(now_ <= top, "over the most one person can have in this round");
+  amounts.insert(p, disclose(commitOf(Opening { nonce: next(), amount: now_ as Uint<64> }, p, r, self)));
+}
+struct Part { sum: Uint<64>; active: Uint<8>; }
+circuit part(i: Uint<8>, o: Opening, r: Uint<64>, self: Bytes<32>): Part {
+  if (!amounts.member(i)) { return Part { sum: 0, active: 0 }; }
+  assert(disclose(commitOf(o, i, r, self) == amounts.lookup(i)), "an opening is not the one sealed at its place");
+  return Part { sum: o.amount, active: o.amount > 0 ? 1 : 0 };
+}
+// The auditor, once, after the round has closed: did this round's net reach the goal? Refused under minActive non-zero amounts.
+export circuit prove(reached: Boolean): [] {
+  assert(auditorId(secret()) == auditor, "auditor only");
+  assert(phase == Phase.open, "no round to prove");
+  assert(blockTimeGte(closeAt) && blockTimeLt(proveBy), "not in the proving window");
+  const r = round.read();
+  const self = kernel.self().bytes;
+  const os = openings();
+  const p0 = part(0, os[0], r, self);
+  const p1 = part(1, os[1], r, self);
+  const p2 = part(2, os[2], r, self);
+  const p3 = part(3, os[3], r, self);
+  const p4 = part(4, os[4], r, self);
+  const p5 = part(5, os[5], r, self);
+  const p6 = part(6, os[6], r, self);
+  const p7 = part(7, os[7], r, self);
+  const sum = p0.sum + p1.sum + p2.sum + p3.sum + p4.sum + p5.sum + p6.sum + p7.sum;
+  const active = p0.active + p1.active + p2.active + p3.active + p4.active + p5.active + p6.active + p7.active;
+  assert(active >= minActive, "too few people have something in: no answer this round");
+  const yes = disclose(reached);
+  assert(yes == (sum >= goal), "that is not what the amounts say");
+  answers.insert(r, yes ? Answer.met : Answer.notMet);
+  ended.insert(r, proveBy);
+  phase = Phase.done;
+}
+export circuit finish(): [] {
+  assert(phase == Phase.open, "nothing to finish");
+  assert(blockTimeGte(proveBy), "the auditor can still prove");
+  answers.insert(round.read(), Answer.unproven);
+  ended.insert(round.read(), proveBy);
+  phase = Phase.done;
+}
+// verdict@1. The id is the round's number. An open round has no answer yet, and ends at proveBy at the latest.
+export circuit outcome(id: Bytes<32>): Verdict {
+  const k = disclose((id as Field) as Uint<64>);
+  if (k == round.read() && phase == Phase.open) { return Verdict { about: aboutOf(k, goal), answer: Answer.none, who: default<Bytes<32>>, final: false, endsBy: proveBy }; }
+  if (!answers.member(k)) { return default<Verdict>; }
+  return Verdict { about: aboutOf(k, goal), answer: answers.lookup(k), who: default<Bytes<32>>, final: true, endsBy: ended.lookup(k) };
+}

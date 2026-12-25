@@ -1,0 +1,20 @@
+{
+ "network": "preview",
+ "terms": {
+  "rules": "5d9af05e9ec80c3ea182908ad5d87de454d4f1283385adeb52a518e47ecae867",
+  "judge": "a5d91d625ecb5bd6a08f6374eeca67ee224f5e2045a8e79335378be93af78157",
+  "disputer": "2d86e9ed54d4e364778a0ee2c10abbd5dac9207042c4736f431556fd45a5d00f",
+  "reviewer": "3bdbedef55b0b27e8ec702b031bbf76b1eb0afe1bbcb38c5dfcca47baf7909f6",
+  "answerBy": 1798146468,
+  "disputeBy": 1798150068,
+  "reviewBy": 1798153668
+ },
+ "amount": "10000000",
+ "winner": "1dc30c8003764698aa95bf1853a5c8886a2981620d12aa515a07e605d2f5477c",
+ "sponsor": "f43eb52542469a50c18db8d922e4972693abe59540fd31e611d1043104ff8abb",
+ "backstopAt": 1798762068,
+ "inspector": "ef9ebe3f7439441a19aea76345a90080944ec514c7bc6ea5aeeec76cccaa488a",
+ "pot": "9a04fb04ef8d99759b2c1a59763313efe446588b0b598bf1578c42462458a2c7",
+ "inspectorTx": "002ea48ff1cbea5034e073b36123ac3bb4dfdc4d2fcedede897af8eff3cbc7f6ed",
+ "potTx": "004ae8f8258d5d3c1ba756c165260d84fdfe5ecdadb447fbe08fd6b99a279bf660"
+}

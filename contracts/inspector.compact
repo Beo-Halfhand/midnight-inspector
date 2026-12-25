@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: Apache-2.0
+// Inspector 0.1: one question, one judge, one disputer, one reviewer, fixed dates. The design is DESIGN.md.
+//
+//   decide   the judge, once, before answerBy
+//   dispute  the disputer, once, after the answer and before disputeBy
+//   review   the reviewer, once, after a dispute and before reviewBy. The last word
+//   outcome  anybody, and other contracts: the answer so far, and whether it is final (verdict@1). Silence needs no call: when
+//            a date has passed, outcome says so by itself
+//
+// One contract holds one case, in single fields. There is no list that grows, so calls for two cases never meet: they are two
+// contracts. (A second call that adds to an empty or short Map in the same block can be refused for its budget.)
+//
+// The chain does not run the constructor, so a first state can hold anything. outcome therefore checks the terms and the stage
+// every time, and `about` covers every term. An asker that saw the right `about` with answer `none` knows the whole state.
+pragma language_version >= 0.29;
+import CompactStandardLibrary;
+import "./Verdict1";
+export { Answer, Verdict };
+
+export enum Stage { waiting, answered, disputed, reviewed }
+
+export struct Terms {
+  rules: Bytes<32>;       // a hash of the rules text (with a random part, if it is short)
+  judge: Bytes<32>;       // roleId of each secret
+  disputer: Bytes<32>;
+  reviewer: Bytes<32>;
+  answerBy: Uint<64>;     // seconds since 1970, like every date here
+  disputeBy: Uint<64>;
+  reviewBy: Uint<64>;
+}
+
+export sealed ledger terms: Terms;
+export ledger stage: Stage;
+export ledger said: Answer;          // what the judge said; after a review, what the reviewer said
+export ledger evidence: Bytes<32>;   // the judge's code of the evidence
+
+witness secret(): Bytes<32>;
+
+export pure circuit roleId(sk: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "inspector:role:v1"), sk]);
+}
+
+// What `about` is, and the id to ask for. Anybody can work it out from the terms.
+export pure circuit aboutOf(t: Terms): Bytes<32> {
+  return persistentHash<[Bytes<32>, Terms]>([pad(32, "inspector:about:v1"), t]);
+}
+
+export pure circuit checkTerms(t: Terms): [] {
+  assert(t.judge != t.disputer && t.judge != t.reviewer && t.disputer != t.reviewer, "judge, disputer and reviewer must be three keys");
+  assert(t.answerBy > 0, "answerBy must be set");
+  assert(t.disputeBy >= t.answerBy + 3600, "disputeBy must be at least an hour after answerBy");
+  assert(t.reviewBy >= t.disputeBy + 3600, "reviewBy must be at least an hour after disputeBy");
+}
+
+constructor(t: Terms) {
+  checkTerms(disclose(t));
+  terms = disclose(t);
+}
+
+circuit yesOrNo(a: Answer): Answer {
+  assert(a == Answer.met || a == Answer.notMet, "an answer is met or notMet");
+  return a;
+}
+
+export circuit decide(answer: Answer, evidenceCode: Bytes<32>): [] {
+  assert(roleId(secret()) == terms.judge, "only the judge");
+  assert(stage == Stage.waiting, "there is already an answer");
+  assert(blockTimeLt(terms.answerBy), "too late to answer");
+  said = yesOrNo(disclose(answer));
+  evidence = disclose(evidenceCode);
+  stage = Stage.answered;
+}
+
+export circuit dispute(): [] {
+  assert(roleId(secret()) == terms.disputer, "only the disputer");
+  assert(stage == Stage.answered, "there is no answer to dispute");
+  assert(blockTimeLt(terms.disputeBy), "too late to dispute");
+  stage = Stage.disputed;
+}
+
+export circuit review(answer: Answer): [] {
+  assert(roleId(secret()) == terms.reviewer, "only the reviewer");
+  assert(stage == Stage.disputed, "there is no dispute to review");
+  assert(blockTimeLt(terms.reviewBy), "too late to review");
+  said = yesOrNo(disclose(answer));
+  stage = Stage.reviewed;
+}
+
+export circuit outcome(id: Bytes<32>): Verdict {
+  const t = terms;
+  checkTerms(t);
+  const about = aboutOf(t);
+  if (disclose(id) != about) { return default<Verdict>; }
+  const s = stage;
+  const a = said;
+  assert((s == Stage.waiting) == (a == Answer.none) && a != Answer.unproven, "the stage and the answer on the ledger don't agree");
+  const silent = s == Stage.waiting && blockTimeGte(t.answerBy) || s == Stage.disputed && blockTimeGte(t.reviewBy);
+  const stands = s == Stage.reviewed || s == Stage.answered && blockTimeGte(t.disputeBy);
+  return Verdict { about: about, answer: silent ? Answer.unproven : a, who: default<Bytes<32>>, final: silent || stands, endsBy: t.reviewBy };
+}

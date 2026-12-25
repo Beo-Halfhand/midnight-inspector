@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// A judge that says whatever it is told, only for the tests: what can another verdict@1 contract do to the pot?
+pragma language_version >= 0.29;
+import CompactStandardLibrary;
+import "../../contracts/Verdict1";
+export { Answer, Verdict };
+export ledger v: Verdict;
+export circuit set(x: Verdict): [] { v = disclose(x); }
+export circuit outcome(id: Bytes<32>): Verdict { return v; }

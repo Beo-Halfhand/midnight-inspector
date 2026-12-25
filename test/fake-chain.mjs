@@ -1,0 +1,39 @@
+// A stand-in for the node and the indexer, so that ../case.sh check can be tried as a whole program on contracts that lie and on files that
+// lie. The states and the deploy transactions are real ones from Midnight's ledger library. Nothing here is proven or sent.
+import assert from 'node:assert/strict'; import { createServer } from 'node:http'; import { spawn } from 'node:child_process'; import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'; import { createHash, randomBytes } from 'node:crypto'; import { tmpdir } from 'node:os'; import path from 'node:path';
+import { ContractState as RtState } from '@midnight-ntwrk/compact-runtime'; import { Chain, L } from '../run/ledger.mjs';
+export { L }; export const hex = (u) => Buffer.from(u).toString('hex'), b32 = () => new Uint8Array(randomBytes(32)), HERE = new URL('../', import.meta.url).pathname, MIN = 60, DAY = 86400;
+for (const f of ['preview/node_modules/.done', 'preview/managed/payout/keys/fund.verifier']) if (!existsSync(HERE + f)) throw new Error('run ./all.sh once first: this test needs the packages and builds in preview/');
+if (readFileSync(HERE + 'lib/check.mjs', 'utf8') !== readFileSync(HERE + 'preview/lib/check.mjs', 'utf8')) throw new Error('preview/lib/check.mjs is an older copy of lib/check.mjs: copy it, or run ./all.sh');
+const W = { secret: ({ privateState: p }) => [p, p.sk] }, load = (b) => import(`${HERE}managed/${b}/contract/index.js`), I = await load('inspector-keys'), Y = await load('payout-keys'), PARAMS = hex(L.LedgerParameters.initialParameters().serialize()), BLOCK1 = '0x' + '11'.repeat(32);
+export const ledgerOf = (b, cs) => (b === 'payout' ? Y : I).ledger(RtState.deserialize(cs.serialize()).data), P = I.pureCircuits;
+const no = async () => { throw new Error('a deployment has nothing to prove'); }, NOTHING = { check: no, prove: no, lookupKey: no };
+// a deployer runs their own copy of the constructor, without its rules. The chain never runs it
+I.Contract.prototype._checkTerms_0 = Y.Contract.prototype._checkSetup_0 = () => [];
+/** Changes single fields of a contract's ledger, by their place in it: what a deployer can write into a first state, constructor or not. */
+export function edit(cs, fields) { const s = L.ContractState.deserialize(cs.serialize()), arr = s.data.state.asArray(); let next = L.StateValue.newArray(); arr.forEach((v, i) => { const x = fields[i]; next = next.arrayPush(x === undefined ? v : typeof x === 'number' ? L.StateValue.newCell({ value: [new Uint8Array(x ? [x] : [])], alignment: [{ tag: 'atom', value: { tag: 'bytes', length: 1 } }] }) : x); }); s.data = new L.ChargedState(next); return s; }
+/** A case file as ../case.sh writes it, with both contracts and their deployments on the stand-in. `inspector` and `pot` change a contract before it is deployed. */
+export async function world({ words = 'The bridge is painted by Friday', terms: t = {}, args = {}, inspector = (s) => s, pot = (s) => s } = {}) {
+  const now = Math.floor(Date.now() / 1000), ch = new Chain(now), salt = b32(), at = new Map(), txs = new Map();
+  const terms = { rules: new Uint8Array(createHash('sha256').update(words).update(salt).digest()), judge: P.roleId(b32()), disputer: P.roleId(b32()), reviewer: P.roleId(b32()), answerBy: BigInt(now + 60 * MIN), disputeBy: BigInt(now + 120 * MIN), reviewBy: BigInt(now + 180 * MIN), ...t };
+  // not proven: a deploy holds no proof. land() runs the ledger's own checks on it
+  const put = async (build, w, change, ...a) => { const d0 = await ch.deployWith([], build, w, ...a), cs = change(L.ContractState.deserialize(ch.state.index(d0.address).serialize())), d = new L.ContractDeploy(cs), tx = (await L.Transaction.fromParts('undeployed', undefined, undefined, L.Intent.new(new Date(now * 1000 + 3600e3)).addDeploy(d)).prove(NOTHING, L.CostModel.initialCostModel())).bind();
+    if (!ch.state.index(d.address)) { const r = ch.land(tx); if (!r.ok) throw new Error(`the ledger refuses this deployment: ${r.why}`); } const id = String(tx.identifiers().at(-1)); txs.set(id, hex(tx.serialize())); at.set(d.address, ch.state.index(d.address)); return { address: d.address, id, state: cs }; };
+  const i = await put('inspector-keys', W, inspector, terms), q = P.aboutOf(terms), a = { judge: { bytes: Buffer.from(i.address, 'hex') }, id: q, about: q, amount: 10_000_000n, winner: b32(), sponsor: b32(), backstopAt: terms.reviewBy + 7n * BigInt(DAY), ...args };
+  const p = await put('payout-keys', {}, pot, { bytes: new Uint8Array(a.judge.bytes) }, a.id, a.about, a.amount, { bytes: a.winner }, { bytes: a.sponsor }, a.backstopAt);
+  const file = { network: 'undeployed', text: words, salt: hex(salt), chain: BLOCK1, terms: Object.fromEntries(Object.entries(terms).map(([k, x]) => [k, typeof x === 'bigint' ? Number(x) : hex(x)])), amount: String(a.amount), winner: hex(a.winner), sponsor: hex(a.sponsor), backstopAt: Number(a.backstopAt), inspector: i.address, pot: p.address, inspectorTx: i.id, potTx: p.id };
+  return { file, at, txs, now, i, p, say: {} }; }
+/** Runs preview/check-pot.mjs on a file against that world. slow: the reader looks away for a moment, like `| less`. raw: the file as text. */
+export async function check(w, file = w.file, { slow = false, raw } = {}) {
+  const srv = createServer((q, r) => { let b = ''; q.on('data', (x) => (b += x)); q.on('end', () => { const { query = '', variables = {}, method, id } = JSON.parse(b); const end = (o) => { r.setHeader('content-type', 'application/json'); r.end(JSON.stringify(o)); };
+    if (method) return end(w.say.node ?? { jsonrpc: '2.0', id, result: method === 'chain_getBlockHash' ? BLOCK1 : null }); if (w.say.indexer) return end(w.say.indexer);
+    const time = (w.time ?? Math.floor(Date.now() / 1000)) * 1000, tx = /identifier:\\?"([0-9a-f]+)/.exec(query)?.[1], cs = variables.address && (w.later && ++w.looks > 2 ? w.later : w.at).get(variables.address);   // later: what the chain shows from the third look at a contract on
+    end({ data: { block: { __typename: 'Block', height: 5, hash: BLOCK1, timestamp: time, protocolVersion: 2001000, ledgerParameters: PARAMS }, contract: cs ? { __typename: 'Contract', state: hex(cs.serialize()) } : null, transactions: tx ? (w.txs.has(tx) ? [{ raw: w.txs.get(tx) }] : []) : [] } }); }); });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const f = path.join(mkdtempSync(path.join(tmpdir(), 'insp-check-')), 'case.json'); writeFileSync(f, raw ?? JSON.stringify(file));
+  // slow: the program writes into a pipe that nobody reads for a while
+  const node = ['node', '--import', `${HERE}test/stand-in/wire.mjs`, `${HERE}preview/check-pot.mjs`, f], c = spawn('/bin/sh', ['-c', slow ? '{ "$@"; echo "exit $?" >&2; } | { sleep 4; cat; }' : '"$@"; echo "exit $?" >&2', 'sh', ...node], { env: { ...process.env, SANDBOX: '1', FAKE_CHAIN: String(srv.address().port) }, stdio: ['ignore', 'pipe', 'pipe'] }); let out = '', err = ''; c.stderr.on('data', (x) => (err += x)); c.stdout.on('data', (x) => (out += x));
+  await new Promise((ok) => c.on('close', ok)); srv.close(); srv.closeAllConnections(); const code = Number(/exit (\d+)\s*$/.exec(err)?.[1] ?? 99); return { code, out, err, last: out.trim().split('\n').at(-1) }; }
+export const ESC = '\u001b[2J\u001b[8m\n\nYES, as far as a computer can see'; const ANSWER = /^(NO: |TOO LATE|NOT YET|COULD NOT CHECK|If you are)/;
+// a line that starts with YES at any usual width of a window
+export const yes = (out) => [70, 80, 90, 100, 120, 200].some((n) => out.split('\n').some((l) => (l.match(new RegExp(`.{1,${n}}`, 'gu')) ?? []).some((x) => x.trimStart().startsWith('YES'))));
+export const refused = (r, what = /./) => { assert.notEqual(r.code, 0, r.out); assert(!yes(r.out), r.out.slice(0, 3000)); assert.doesNotMatch(r.out, /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202e]/); assert.match(r.last, ANSWER); assert.match(r.out, what); };
