@@ -1,21 +1,23 @@
 # Inspector 0.1
 
+This project is built on the Midnight Network.
+
 Inspector holds money in a pot on Midnight until somebody signs off. It doesn't judge: people do, and the contracts keep to what they say and to the dates.
 
-**It ran on Preview, a Midnight test network, on 2026-12-24. It isn't ready for real money.** It has not run on Preprod or mainnet.
+**It ran on two Midnight test networks: on Preview on 2026-12-24, and on Preprod on 2026-12-27. It isn't ready for mainnet, and it has not run there.** On Preprod four of five pots are over. The fifth waits until 2027-01-03 for [the way back after a week](#what-ran-on-preprod).
 
 A judge says the work is done or it isn't. One named person can object, and a named reviewer then has the last word. If somebody never shows up, the dates decide. Nothing moves by itself: somebody has to send the money on, and anybody can.
 
 ## Know this first
 
 - **One script played all three people** in every run so far. That tests the contracts. It says nothing about three people who don't know each other.
-- **Two ways out have not run on Preview:** a reviewer who stays silent, and the way back to the sponsor a week after the last date. Both have only run offline: in tests, and on a [local chain whose clock we moved forward](evidence/local-1224/silent-ways.txt).
+- **One way out has not finished on a public network yet:** the way back to the sponsor a week after the last date. On Preprod a pot is waiting for it. So far it has only run in tests, and on a [local chain whose clock we moved forward](evidence/local-1224/silent-ways.txt).
 - **If the judge lies and nobody objects, the lie pays.** Three keys are not three people either: the reviewer can be the judge's friend. Pick them yourself.
 - **Everything about a case is public:** the amount, the addresses, the dates, the answer, and that somebody objected. Only a code of your terms and of the evidence goes on the chain, not the text.
 - **Nobody independent has audited it.**
 - **A network upgrade could shut every way out,** if Midnight stops accepting old contracts. So don't leave money in for long.
 - **Dates and keys can't be changed** after the start. A lost key counts as somebody who never shows up.
-- **The command below works on a chain on your own computer only.** Nothing in here sets up your case on Preview, or for three people on three computers.
+- **The command below works on a chain on your own computer only.** Nothing in here sets up your case on a public network, or for three people on three computers.
 
 The rest of what it can't stop is in [DESIGN.md](DESIGN.md).
 
@@ -26,6 +28,8 @@ You need [Docker](https://www.docker.com) (running, with 4 GB of memory), Node 2
 ```sh
 compact update 0.37.0 --no-set-default
 ```
+
+Compact 0.38.0 builds the same keys, but the command here asks for 0.37.0. Compact 0.31.1 is too old for these contracts.
 
 Then, in this folder:
 
@@ -99,6 +103,24 @@ To practise, set up a case and leave the pot empty: `./case.sh new "Mow the lawn
 
 The words themselves aren't on the chain. What is there is the SHA-256 of the words followed by 32 random bytes, `salt` in the file.
 
+## What ran on Preprod
+
+Five pots of 10 tNIGHT. Four ended as designed and are empty now. **The fifth is not over.**
+
+| Pot | What happened | Who got the tNIGHT | Payment | Block |
+|---|---|---|---|---|
+| paid | the judge said met, nobody objected | the winner | `e81dda842c9bbeb287f11f23dff6057ba1f950d7b5b11d11b78c17aab76d793b` | 4019566 |
+| flipped | the judge said met, somebody objected, the reviewer said not met | the sponsor, back | `fd13a3cdad0ff8215f10f49b3a10c254cbdb91a28e7c2c978e43d1d51fc025d7` | 4018027 |
+| nobody | no judge ever came | the sponsor, back | `4a4960f257acfb82f3e40b50cd9630090c4ff49cb88de20789b46021681403ae` | 4019142 |
+| silent reviewer | the judge said met, somebody objected, and the reviewer never came | the sponsor, back | `368c3ca002e6dd6a67aa76ef4eaa9377e26ea2a04b6dc718447bc589ec703055` | 4020262 |
+| the week | the judge said met, and nobody presses pay | **nobody yet.** From 2027-01-03 it can go back to the sponsor | not yet | |
+
+We also sent two forged answers: one from a stranger with their own key, and one from the judge with part of the proof wiped. Preprod's node refused both (`1010 Invalid Transaction, Custom error: 115`). A refused transaction leaves nothing on the chain, so for these two you have only our word.
+
+The run has taken 26 transactions and 54.928 DUST so far. [All 26, and the ten contracts](evidence/preprod-1227/transactions.md), are in `evidence/`.
+
+To look a payment up, put its hash behind `https://midnight-preprod.subscan.io/extrinsic/0x`. Dates here are Pacific time and Subscan shows UTC, so some of them say 2026-12-28 there. Midnight's own public indexer for Preprod is switched off, so the `curl` line further down works for Preview only, and `./case.sh check` can't read Preprod yet.
+
 ## What passed on Preview
 
 Three pots of 10 tNIGHT. All ended as designed and are empty now.
@@ -146,7 +168,7 @@ compact update 0.31.1 --no-set-default   # one test wants a key in the old forma
 
 This needs a proof server 9.0.2 on port 6300. `./case.sh new` starts one if there is none. `./sweep-all.sh` plants bugs in the contracts and checks that the tests notice them; it takes much longer.
 
-The runs on the ledger library don't check contract proofs: that library accepts a damaged one. Only a real node shows that a forged answer is refused, which is why the Preview run tried it.
+The runs on the ledger library don't check contract proofs: that library accepts a damaged one. Only a real node shows that a forged answer is refused, which is why the runs on Preview and Preprod tried it.
 
 ## Licence
 
